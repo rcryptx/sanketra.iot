@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">SANKETRA</string>
+    <string name="app_tagline">Wearable-Based Personal Safety &amp; Emergency Alert System</string>
+    <string name="phase_badge">Phase 1 · Foundation</string>
+    <string name="nav_back">Back</string>
+    <string name="open_prototype_details">View Hardware &amp; Prototype Roadmap</string>
+    <string name="prototype_details_title">Hardware &amp; Roadmap</string>
+</resources>

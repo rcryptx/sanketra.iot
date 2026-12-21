@@ -1,0 +1,30 @@
+# Gradle
+.gradle/
+build/
+app/build/
+**/build/
+local.properties
+*.hprof
+*.log
+
+# Android Studio / IntelliJ IDEA / VS Code
+.idea/
+.vscode/
+*.iml
+.cxx/
+captures/
+.externalNativeBuild/
+
+# Keystores, signing, and secrets
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
