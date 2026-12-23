@@ -7,56 +7,45 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Supplies factual hardware prototype details and planned future capabilities.
- */
+/** Supplies factual hardware details and remaining planned capabilities. */
 class PrototypeStatusViewModel : ViewModel() {
-
     private val _uiState = MutableStateFlow(
         PrototypeStatusUiState(
             hardwareItems = listOf(
                 CapabilityItem(
                     title = "ESP32-C3 + MPU6050",
-                    description = "First hardware prototype pairs the ESP32-C3 microcontroller " +
-                        "with an MPU6050 motion sensor for calibrated, deterministic " +
-                        "rule-based gesture detection.",
+                    description = "Target wearable uses the ESP32-C3 with an MPU6050 motion sensor for deterministic gesture detection.",
                     status = ImplementationStatus.PROTOTYPE_SCOPE
                 ),
                 CapabilityItem(
                     title = "Manual SOS Button",
-                    description = "Physical trigger on the wearable designed to initiate " +
-                        "local emergency feedback directly.",
+                    description = "Physical wearable trigger is part of the planned hardware prototype.",
                     status = ImplementationStatus.PROTOTYPE_SCOPE
                 ),
                 CapabilityItem(
                     title = "Offline Buzzer & LED Feedback",
-                    description = "Local audible and visual feedback on the wearable does " +
-                        "not depend on internet connectivity.",
+                    description = "Local audible and visual feedback designed to work without internet connectivity.",
                     status = ImplementationStatus.PROTOTYPE_SCOPE
                 )
             ),
             plannedItems = listOf(
                 CapabilityItem(
                     title = "BLE Wearable Connectivity",
-                    description = "Bluetooth Low Energy link between the ESP32-C3 wearable " +
-                        "and this Android app is planned, not yet implemented.",
-                    status = ImplementationStatus.PLANNED
-                ),
-                CapabilityItem(
-                    title = "Phone GPS Location",
-                    description = "Acquiring location coordinates from the phone is planned " +
-                        "for a later phase. No GPS reads are performed currently.",
+                    description = "Bluetooth Low Energy communication between the ESP32-C3 wearable and Android app is not implemented yet.",
                     status = ImplementationStatus.PLANNED
                 ),
                 CapabilityItem(
                     title = "Backend, Trusted Groups & Remote Alerts",
-                    description = "Authentication, trusted contact groups, backend APIs, " +
-                        "and remote SOS delivery are not built yet.",
+                    description = "Authentication, trusted groups, backend APIs, and remote SOS delivery are not implemented.",
+                    status = ImplementationStatus.PLANNED
+                ),
+                CapabilityItem(
+                    title = "Emergency-Service Integration",
+                    description = "The prototype does not contact emergency services or place emergency calls automatically.",
                     status = ImplementationStatus.PLANNED
                 )
             )
         )
     )
-
     val uiState: StateFlow<PrototypeStatusUiState> = _uiState.asStateFlow()
 }
