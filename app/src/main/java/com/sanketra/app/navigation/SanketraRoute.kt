@@ -7,5 +7,6 @@ package com.sanketra.app.navigation
  */
 sealed class SanketraRoute(val route: String) {
     data object Home : SanketraRoute("home")
+    data object Sos : SanketraRoute("sos")
     data object PrototypeStatus : SanketraRoute("prototype_status")
 }

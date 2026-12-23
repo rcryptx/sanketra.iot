@@ -49,6 +49,7 @@ import com.sanketra.app.ui.theme.SanketraTheme
  */
 @Composable
 fun HomeScreen(
+    onOpenSos: () -> Unit,
     onOpenPrototypeStatus: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
@@ -56,6 +57,7 @@ fun HomeScreen(
 
     HomeContent(
         uiState = uiState,
+        onOpenSos = onOpenSos,
         onOpenPrototypeStatus = onOpenPrototypeStatus
     )
 }
@@ -66,6 +68,7 @@ fun HomeScreen(
 @Composable
 fun HomeContent(
     uiState: HomeUiState,
+    onOpenSos: () -> Unit,
     onOpenPrototypeStatus: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -107,6 +110,17 @@ fun HomeContent(
             ) { item ->
                 CapabilityStatusCard(item = item)
             }
+            item {
+                Button(
+                    onClick = onOpenSos,
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Open Manual SOS", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+
 
             item {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -236,8 +250,8 @@ private fun HomeScreenPreview() {
             uiState = HomeUiState(
                 projectName = "SANKETRA",
                 tagline = "Wearable-Based Personal Safety and Emergency Alert System",
-                currentPhaseLabel = "Phase 1 · Project Foundation",
-                prototypeNotice = "Early prototype build. Remote SOS alert delivery is not implemented yet.",
+                currentPhaseLabel = "Phase 2 - Manual SOS + Phone GPS",
+                prototypeNotice = "Manual SOS countdown, on-demand phone GPS, and local event history are implemented. Remote alerts are not implemented.",
                 highlights = listOf(
                     CapabilityItem(
                         title = "Android App Foundation",
@@ -246,6 +260,7 @@ private fun HomeScreenPreview() {
                     )
                 )
             ),
+            onOpenSos = {},
             onOpenPrototypeStatus = {}
         )
     }

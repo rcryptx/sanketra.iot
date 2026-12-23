@@ -4,9 +4,9 @@ package com.sanketra.app.model
  * Represents the truthful implementation status of a SANKETRA capability.
  */
 enum class ImplementationStatus(val label: String) {
-    FOUNDATION_READY("Phase 1 ready"),
+    FOUNDATION_READY("Implemented"),
     PROTOTYPE_SCOPE("Prototype hardware"),
-    PLANNED("Planned · Not implemented")
+    PLANNED("Planned - Not implemented")
 }
 
 /**
