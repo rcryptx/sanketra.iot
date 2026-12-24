@@ -1,7 +1,6 @@
 package com.sanketra.app.ui.screens.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,19 +11,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,7 +33,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,12 +40,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sanketra.app.R
 import com.sanketra.app.model.CapabilityItem
 import com.sanketra.app.model.ImplementationStatus
-import com.sanketra.app.ui.components.CapabilityStatusCard
 import com.sanketra.app.ui.theme.SanketraTheme
 
-/**
- * Stateful entry composable that connects [HomeViewModel] to [HomeContent].
- */
 @Composable
 fun HomeScreen(
     onOpenSos: () -> Unit,
@@ -54,7 +49,6 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
     HomeContent(
         uiState = uiState,
         onOpenSos = onOpenSos,
@@ -62,9 +56,6 @@ fun HomeScreen(
     )
 }
 
-/**
- * Stateless UI composable for easy inspection and previews.
- */
 @Composable
 fun HomeContent(
     uiState: HomeUiState,
@@ -72,6 +63,9 @@ fun HomeContent(
     onOpenPrototypeStatus: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val implemented = uiState.highlights.filter { it.status == ImplementationStatus.FOUNDATION_READY }
+    val planned = uiState.highlights.filter { it.status == ImplementationStatus.PLANNED }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
@@ -80,71 +74,81 @@ fun HomeContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
                 BrandHeader(
                     projectName = uiState.projectName,
-                    tagline = uiState.tagline,
                     phaseLabel = uiState.currentPhaseLabel
                 )
             }
 
             item {
-                PrototypeNoticeCard(notice = uiState.prototypeNotice)
+                ReadinessPanel(notice = uiState.prototypeNotice)
             }
 
             item {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Current Status",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
-
-            items(
-                items = uiState.highlights,
-                key = { it.title }
-            ) { item ->
-                CapabilityStatusCard(item = item)
-            }
-            item {
-                Button(
-                    onClick = onOpenSos,
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text("Open Manual SOS", style = MaterialTheme.typography.titleMedium)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = onOpenSos,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(58.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        ),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Warning,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.size(10.dp))
+                        Text("Open manual SOS", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text(
+                        text = "Five-second demo countdown. Completion saves a local event only.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
+            item {
+                SectionHeading(
+                    title = "Available in this build",
+                    supporting = "Features currently implemented on this device."
+                )
+            }
+            items(implemented, key = { it.title }) { item ->
+                CapabilityRow(item = item)
+            }
+
+            if (planned.isNotEmpty()) {
+                item {
+                    SectionHeading(
+                        title = "Planned",
+                        supporting = "These features are not available in this APK yet."
+                    )
+                }
+                items(planned, key = { it.title }) { item ->
+                    CapabilityRow(item = item)
+                }
+            }
 
             item {
-                Spacer(modifier = Modifier.height(4.dp))
-                Button(
+                OutlinedButton(
                     onClick = onOpenPrototypeStatus,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                    shape = RoundedCornerShape(14.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.open_prototype_details),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Text("View prototype details", style = MaterialTheme.typography.titleSmall)
                 }
             }
         }
@@ -154,7 +158,6 @@ fun HomeContent(
 @Composable
 private fun BrandHeader(
     projectName: String,
-    tagline: String,
     phaseLabel: String
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -167,77 +170,157 @@ private fun BrandHeader(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.size(48.dp)
             ) {
-                Image(
+                androidx.compose.foundation.Image(
                     painter = painterResource(id = R.drawable.ic_sanketra_mark),
                     contentDescription = "SANKETRA emblem",
                     modifier = Modifier.padding(10.dp)
                 )
             }
-
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = RoundedCornerShape(100.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = phaseLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    text = projectName,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "Personal safety platform",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(100.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
             Text(
-                text = projectName,
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = tagline,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = phaseLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
             )
         }
     }
 }
 
 @Composable
-private fun PrototypeNoticeCard(notice: String) {
+private fun ReadinessPanel(notice: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(20.dp)
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "Prototype Status Notice",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = notice,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                    text = "Emergency readiness",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
+            Text(
+                text = "Local demo mode",
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = notice,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Surface(
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "No trusted contact has been notified",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeading(
+    title: String,
+    supporting: String
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Text(
+            text = supporting,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun CapabilityRow(item: CapabilityItem) {
+    val isImplemented = item.status == ImplementationStatus.FOUNDATION_READY
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            imageVector = if (isImplemented) Icons.Rounded.CheckCircle else Icons.Rounded.Info,
+            contentDescription = if (isImplemented) "Implemented" else "Planned",
+            tint = if (isImplemented) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(20.dp)
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = item.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -249,14 +332,24 @@ private fun HomeScreenPreview() {
         HomeContent(
             uiState = HomeUiState(
                 projectName = "SANKETRA",
-                tagline = "Wearable-Based Personal Safety and Emergency Alert System",
-                currentPhaseLabel = "Phase 2 - Manual SOS + Phone GPS",
-                prototypeNotice = "Manual SOS countdown, on-demand phone GPS, and local event history are implemented. Remote alerts are not implemented.",
+                tagline = "Personal safety platform",
+                currentPhaseLabel = "Phase 2 · Local SOS prototype",
+                prototypeNotice = "Manual SOS countdown, on-demand phone location, and local event history are implemented. Remote alerts are not available.",
                 highlights = listOf(
                     CapabilityItem(
-                        title = "Android App Foundation",
-                        description = "Kotlin, Jetpack Compose, Material 3, MVVM, and navigation.",
+                        title = "Manual SOS + Local History",
+                        description = "Five-second cancelable countdown and on-device event history.",
                         status = ImplementationStatus.FOUNDATION_READY
+                    ),
+                    CapabilityItem(
+                        title = "Phone GPS Location",
+                        description = "On-demand location capture with runtime permission and provider error handling.",
+                        status = ImplementationStatus.FOUNDATION_READY
+                    ),
+                    CapabilityItem(
+                        title = "BLE & Trusted-circle Alerts",
+                        description = "Wearable connectivity, backend and remote alert delivery are not implemented.",
+                        status = ImplementationStatus.PLANNED
                     )
                 )
             ),
