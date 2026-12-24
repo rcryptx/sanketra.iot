@@ -14,7 +14,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 sealed interface LocationResult {
-    data class Success(val latitude: Double, val longitude: Double, val accuracyMeters: Float) : LocationResult
+    data class Success(
+        val latitude: Double,
+        val longitude: Double,
+        val accuracyMeters: Float,
+        val measuredAtMillis: Long
+    ) : LocationResult
     data object PermissionDenied : LocationResult
     data object GpsDisabled : LocationResult
     data object TimedOut : LocationResult
@@ -31,7 +36,7 @@ class PhoneLocationRepository(context: Context) {
         val coarse = ContextCompat.checkSelfPermission(appContext, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         if (!fine && !coarse) return LocationResult.PermissionDenied
 
-        val provider = when {
+        val selectedProvider = when {
             fine && manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
             manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
             else -> return LocationResult.GpsDisabled
@@ -41,25 +46,46 @@ class PhoneLocationRepository(context: Context) {
             suspendCancellableCoroutine { continuation ->
                 val listener = object : LocationListener {
                     override fun onLocationChanged(location: Location) {
+                        val now = System.currentTimeMillis()
+                        val age = now - location.time
+                        val usable = location.hasAccuracy() && location.accuracy <= MAX_ACCURACY_METERS &&
+                            location.time > 0L && age in 0L..MAX_FIX_AGE_MS
+                        if (!usable || !continuation.isActive) return
                         manager.removeUpdates(this)
-                        if (continuation.isActive) continuation.resume(
-                            LocationResult.Success(location.latitude, location.longitude, location.accuracy)
+                        continuation.resume(
+                            LocationResult.Success(
+                                location.latitude, location.longitude,
+                                location.accuracy, location.time
+                            )
                         )
                     }
-                    @Deprecated("Deprecated by Android") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+
+                    @Deprecated("Deprecated by Android")
+                    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
                     override fun onProviderEnabled(provider: String) = Unit
-                    override fun onProviderDisabled(provider: String) = Unit
+                    override fun onProviderDisabled(provider: String) {
+                        if (provider == selectedProvider && continuation.isActive) {
+                            manager.removeUpdates(this)
+                            continuation.resume(LocationResult.GpsDisabled)
+                        }
+                    }
                 }
                 try {
-                    manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())
+
+                    manager.requestLocationUpdates(selectedProvider, 0L, 0f, listener, Looper.getMainLooper())
                     continuation.invokeOnCancellation { manager.removeUpdates(listener) }
                 } catch (security: SecurityException) {
-                        if (continuation.isActive) continuation.resume(LocationResult.PermissionDenied)
+                    if (continuation.isActive) continuation.resume(LocationResult.PermissionDenied)
                 } catch (error: Exception) {
-                        if (continuation.isActive) continuation.resume(LocationResult.Failure(error.localizedMessage ?: "Unable to read phone location"))
+                    if (continuation.isActive) continuation.resume(LocationResult.Failure(error.localizedMessage ?: "Unable to read phone location"))
                 }
             }
         }
         return result ?: LocationResult.TimedOut
+    }
+
+    private companion object {
+        const val MAX_ACCURACY_METERS = 100f
+        const val MAX_FIX_AGE_MS = 120_000L
     }
 }

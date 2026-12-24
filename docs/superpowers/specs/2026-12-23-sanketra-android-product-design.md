@@ -1,24 +1,24 @@
-# SANKETRA Android App — Product and Technical Design
+# SANKETRA Android App â€” Product and Technical Design
 
 **Date:** 2026-12-23
 **Status:** Proposed for review; no new product features implemented from this design yet.
 
 ## Intent
 
-Build SANKETRA into a complete Android personal-safety companion for users of the low-cost wearable prototype. The app must make emergency activation fast and understandable, connect a wearable, coordinate a trusted circle of 2–20 app users, share incident location with authorized members, and preserve a truthful local activity record. The product must remain useful and honest when permissions, GPS, Bluetooth, mobile data, or the backend are unavailable.
+Build SANKETRA into a complete Android personal-safety companion for users of the low-cost wearable prototype. The app must make emergency activation fast and understandable, connect a wearable, coordinate a trusted circle of 2â€“20 app users, share incident location with authorized members, and preserve a truthful local activity record. The product must remain useful and honest when permissions, GPS, Bluetooth, mobile data, or the backend are unavailable.
 
 The Android app and public website are separate products. The website remains informational/documentation and APK download only. Authentication, groups, device control, SOS, and location coordination belong to the Android app and its backend.
 
 ## Current baseline
 
-The Android repository is `rcryptx/sanketra.iot`, package `com.sanketra.app`, on branch `feat/android-phase2-manual-sos-location`. It currently contains Kotlin 2.1.10, Jetpack Compose, Material 3, MVVM/StateFlow, Navigation Compose, a five-second local SOS countdown, on-demand phone location capture, and app-private local emergency history. Recent verification reported a successful debug build, 7/7 JVM unit tests, 2/2 on-device instrumentation tests on the connected Redmi, and lint success. The current working tree has uncommitted Phase 2 files; preserve them and do not overwrite or discard them.
+The Android repository is `rcryptx/sanketra.iot`, package `com.sanketra.app`, on branch `feat/android-phase2-manual-sos-location`. It currently contains Kotlin 2.1.10, Jetpack Compose, Material 3, MVVM/StateFlow, Navigation Compose, a five-second local SOS countdown, on-demand phone location capture, and app-private local emergency history. Previously verified baseline: debug build, 7/7 JVM unit tests, 2/2 on-device instrumentation tests on Redmi, and lint success. Current Room persistence migration and Qodo remediation work must be verified separately before updating release status. The repository state is tracked in Git; preserve unrelated user changes and avoid destructive resets.
 
 The current app is a prototype. Countdown completion records locally only; it does not contact anyone. The current location feature is on-demand phone location, not independent wearable GPS. No real BLE, account, circle, backend, or remote notification integration is implemented yet.
 
 ## Product goals
 
 1. A user can complete onboarding and understand the app's real capabilities and limitations.
-2. A user can create or join one or more trusted circles, each with 2–20 members and a secure invite code.
+2. A user can create or join one or more trusted circles, each with 2â€“20 members and a secure invite code.
 3. A user can pair and manage an ESP32-C3 wearable over BLE, see connection/battery/status where supported, and configure supported trigger settings.
 4. A manual or wearable SOS starts a five-second cancellation window, then creates one incident with a reliable, idempotent event record.
 5. With permission and a usable fix, the phone supplies incident coordinates. During an active incident, location updates are shared only with authorized circle members and only for the incident's active period.
@@ -42,7 +42,7 @@ The current app is a prototype. Countdown completion records locally only; it do
 - SOS action is the strongest visual priority on Home, with explicit countdown, cancel action, and unmistakable status.
 - Avoid ornamental glassmorphism, clutter, fake graphs, and decorative controls. Every control must perform its named action or be visibly marked unavailable/planned.
 - Bottom navigation: Home, Circle, Activity, Devices, Profile. Deep links from notifications open the relevant incident.
-- First-run flow: product/safety explanation ? account setup/sign-in ? create/join circle ? optional wearable pairing ? contextual permission requests ? readiness review.
+- First-run flow: product/safety explanation -> account setup/sign-in -> create/join circle -> optional wearable pairing -> contextual permission requests -> readiness review.
 - Ask permissions at point of use with an explanation. Request notification permission for alerts, nearby-device permissions for BLE, and foreground location when needed for SOS. Background location requires a demonstrated use case and a separate opt-in. Do not request contacts, microphone, overlay, or unrelated permissions for the MVP.
 - Support large text, screen readers, reduced motion, touch targets, loading/empty/error/offline states, and Redmi/HyperOS battery/permission guidance.
 
@@ -60,14 +60,14 @@ The current app is a prototype. Countdown completion records locally only; it do
 
 ### Trusted circles
 - Create or join with a cryptographically random, short-lived, single-use invitation code; code must not grant access by itself after expiry/use.
-- 2–20 members per circle; creator/admin and member roles; leave/remove member; rotate invite code; member consent and visibility.
+- 2â€“20 members per circle; creator/admin and member roles; leave/remove member; rotate invite code; member consent and visibility.
 - Enforce authorization server-side with database row-level security and server-side validation. Never rely on hidden UI controls for access control.
 
 ### SOS and incidents
 - Manual trigger and wearable trigger share one domain workflow and one idempotency key per incident.
 - Five-second cancellation window, configurable only after safety testing; accidental cancellation creates no active incident.
 - Create local event immediately; capture available location; submit to backend when online; retry with bounded backoff and an outbox.
-- Incident state machine: `countdown ? queued ? active ? resolved/cancelled` with delivery/acknowledgement metadata kept separately.
+- Incident state machine: `countdown -> queued -> active -> resolved/cancelled` with delivery/acknowledgement metadata kept separately.
 - Never label an incident delivered until the backend confirms it; never label a location live unless its timestamp and freshness meet policy.
 - Members can acknowledge, mark themselves as responding, and see incident updates. Resolution/closure is auditable.
 
@@ -138,21 +138,21 @@ The current app is a prototype. Countdown completion records locally only; it do
 
 ## Delivery roadmap: 0 to 100
 
-- **0–10: Foundation and product contract** — freeze UX flows, data model, API contract, GATT contract, threat model, CI checks, and design system.
-- **10–20: Visual shell** — premium Home, bottom navigation, reusable components, dark/light themes, loading/empty/error states, accessibility.
-- **20–30: Onboarding and identity** — onboarding, sign-in/recovery, profile, session handling, contextual permission education, readiness state.
-- **30–40: Local emergency core** — robust SOS state machine, cancellation, local Room history/outbox, location freshness, process-death/restart tests.
-- **40–50: Backend foundation and circles** — Supabase schema, RLS, invite lifecycle, 2–20-member constraints, create/join/leave/remove flows.
-- **50–60: Incident sync and notifications** — incident API, idempotency, location updates, FCM registration/dispatch, in-app inbox, acknowledgements.
-- **60–70: BLE foundation** — GATT protocol, scan/pair/connect, permissions, device identity, status/battery, reconnect and disconnect UI.
-- **70–80: Wearable SOS and configuration** — physical button event, MPU6050 gesture event, event acknowledgement, sensitivity/configuration, firmware integration tests.
-- **80–90: Live incident coordination** — incident-scoped location updates, map/open-map experience, responder state, resolve/cancel, offline reconciliation.
-- **90–100: Security, QA, release** — MASVS evidence, abuse/negative tests, accessibility, Redmi/Android-version matrix, battery/network tests, signed release build, privacy docs, recovery/support runbook.
+- **0â€“10: Foundation and product contract** â€” freeze UX flows, data model, API contract, GATT contract, threat model, CI checks, and design system.
+- **10â€“20: Visual shell** â€” premium Home, bottom navigation, reusable components, dark/light themes, loading/empty/error states, accessibility.
+- **20â€“30: Onboarding and identity** â€” onboarding, sign-in/recovery, profile, session handling, contextual permission education, readiness state.
+- **30â€“40: Local emergency core** â€” robust SOS state machine, cancellation, local Room history/outbox, location freshness, process-death/restart tests.
+- **40â€“50: Backend foundation and circles** â€” Supabase schema, RLS, invite lifecycle, 2â€“20-member constraints, create/join/leave/remove flows.
+- **50â€“60: Incident sync and notifications** â€” incident API, idempotency, location updates, FCM registration/dispatch, in-app inbox, acknowledgements.
+- **60â€“70: BLE foundation** â€” GATT protocol, scan/pair/connect, permissions, device identity, status/battery, reconnect and disconnect UI.
+- **70â€“80: Wearable SOS and configuration** â€” physical button event, MPU6050 gesture event, event acknowledgement, sensitivity/configuration, firmware integration tests.
+- **80â€“90: Live incident coordination** â€” incident-scoped location updates, map/open-map experience, responder state, resolve/cancel, offline reconciliation.
+- **90â€“100: Security, QA, release** â€” MASVS evidence, abuse/negative tests, accessibility, Redmi/Android-version matrix, battery/network tests, signed release build, privacy docs, recovery/support runbook.
 
 ## Acceptance criteria
 
 - No control is decorative or silently fake; all planned/unavailable features are labelled accurately.
-- User can create/join a circle only within the 2–20 member limit and cannot read another circle's data.
+- User can create/join a circle only within the 2â€“20 member limit and cannot read another circle's data.
 - Manual and wearable SOS create exactly one incident per trigger; cancellation before expiry creates none.
 - Offline trigger is durably queued and never falsely marked delivered; reconnection syncs it once.
 - Only authorized circle members can read incident details and location; location sharing stops on resolution/expiry.

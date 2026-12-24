@@ -1,11 +1,10 @@
-package com.sanketra.app
+﻿package com.sanketra.app
 
 import android.app.Application
+import com.sanketra.app.data.history.EmergencyHistoryRepository
 
-/**
- * Application entry point for SANKETRA.
- *
- * Kept intentionally minimal in Phase 1. Future phases can initialize
- * local storage (Room / DataStore) or hardware managers here.
- */
-class SanketraApplication : Application()
+class SanketraApplication : Application() {
+    val emergencyHistoryRepository: EmergencyHistoryRepository by lazy {
+        EmergencyHistoryRepository(this)
+    }
+}
