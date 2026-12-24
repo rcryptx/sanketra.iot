@@ -13,5 +13,7 @@ data class SosUiState(
     val accuracyMeters: Float? = null,
     val locationCapturedAtMillis: Long? = null,
     val locationMessage: String = "Location has not been requested",
-    val history: List<EmergencyEvent> = emptyList()
+    val history: List<EmergencyEvent> = emptyList(),
+    val historyError: String? = null,
+    val isHistoryReady: Boolean = false
 )

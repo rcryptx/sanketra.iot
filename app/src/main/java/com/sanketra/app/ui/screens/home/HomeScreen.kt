@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -94,7 +95,7 @@ fun HomeContent(
                         onClick = onOpenSos,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(58.dp),
+                            .heightIn(min = 58.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.error,
@@ -145,7 +146,7 @@ fun HomeContent(
                     onClick = onOpenPrototypeStatus,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
+                        .heightIn(min = 52.dp),
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Text("View prototype details", style = MaterialTheme.typography.titleSmall)
@@ -333,7 +334,7 @@ private fun HomeScreenPreview() {
             uiState = HomeUiState(
                 projectName = "SANKETRA",
                 tagline = "Personal safety platform",
-                currentPhaseLabel = "Phase 2 · Local SOS prototype",
+                currentPhaseLabel = "Phase 2 - Local SOS prototype",
                 prototypeNotice = "Manual SOS countdown, on-demand phone location, and local event history are implemented. Remote alerts are not available.",
                 highlights = listOf(
                     CapabilityItem(
